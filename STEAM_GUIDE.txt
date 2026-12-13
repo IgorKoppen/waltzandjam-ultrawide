@@ -1,0 +1,133 @@
+=== HOW TO USE THIS FILE ===
+Create a guide in the Steam Community hub of the game. Each block below starting with "--- SECTION" is one guide section: the first line is the section title, the rest is the section body.
+Lines like {IMAGE: file.png} mark where a screenshot goes. Upload the file from the images folder in the guide editor and insert it at that spot (Steam guides cannot show images hosted elsewhere).
+Do not paste this header.
+
+
+--- SECTION: Overview ---
+
+Waltz and Jam only offers 16:9 resolutions (plus 3840x1440). On a 3440x1440 monitor it runs at 2560x1440 with black bars on both sides.
+
+This guide shows how to install a small BepInEx plugin that makes the game render at your monitor's native resolution and keeps the UI at its normal size.
+
+{IMAGE: before-gameplay.jpg}
+{IMAGE: after-gameplay.jpg}
+{IMAGE: after-menu.jpg}
+
+[b]Tested with[/b]
+[list]
+[*]Game version 1.0.0 r59899 (Steam), Unity 6000.0.74f1
+[*]BepInEx 6.0.0-be.793 (Unity IL2CPP, win-x64)
+[*]3440x1440 monitor, fullscreen mode
+[/list]
+
+It should work on other wide resolutions (2560x1080, 5120x1440), but only 3440x1440 was tested.
+
+This is an unofficial fan mod. No game file is modified, and everything can be removed by deleting a few files (see the last section).
+
+Source code and a Markdown version of this guide: [url=https://github.com/IgorKoppen/waltzandjam-ultrawide]github.com/IgorKoppen/waltzandjam-ultrawide[/url]
+
+
+--- SECTION: What the mod does ---
+
+[olist]
+[*][b]Forces the resolution.[/b] Once per second it checks whether the game is in fullscreen at a resolution other than the target, and sets the monitor's native size. It also intercepts the game's own attempts to go back to 2560x1440.
+[*][b]Fixes UI scaling.[/b] A few screens (main menu, loading screen and others) scale with screen width, which makes them about 34% too big at 21:9; the logo overlaps the Start button. The mod makes them scale with height instead.
+[/olist]
+
+The cameras need no fix. A wider screen simply shows more of the scene on the sides.
+
+[h2]Why editing the config file is not enough[/h2]
+
+The game saves [i]screenWidth[/i] and [i]screenHeight[/i] in a file called GGameConfigData.dat. Changing those to 3440x1440 does nothing visible: the game still starts at 2560x1440 and normalises any resolution back to its own list. The fix has to run inside the game.
+
+
+--- SECTION: Requirements ---
+
+[list]
+[*][url=https://builds.bepinex.dev/projects/bepinex_be]BepInEx 6 bleeding edge build[/url]: the file named BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.XXX.zip
+[*][url=https://dotnet.microsoft.com/download].NET SDK[/url] 6 or newer, to compile the plugin
+[*]The plugin source from [url=https://github.com/IgorKoppen/waltzandjam-ultrawide]GitHub[/url] (green "Code" button, then "Download ZIP")
+[/list]
+
+
+--- SECTION: Step 1: install BepInEx ---
+
+[olist]
+[*]Close the game.
+[*]On the BepInEx builds page, expand the newest build and download the file whose name starts with BepInEx-Unity.IL2CPP-win-x64.
+[*]Extract the zip into the game folder, next to WaltzAndJam.exe. To open that folder: right-click the game in your Steam library, then Manage, then Browse local files.
+[*]Start the game once from Steam. The first launch takes a few minutes, because BepInEx downloads some libraries and generates its files.
+[*]When you reach the main menu, close the game.
+[/olist]
+
+{IMAGE: 01-bepinex-builds.png}
+{IMAGE: 02-game-folder.png}
+
+To confirm it worked, open BepInEx\LogOutput.log in the game folder. The last line should say "Chainloader startup complete".
+
+[b]Optional:[/b] to hide the console window that opens with the game, open BepInEx\config\BepInEx.cfg and set Enabled = false under the Logging.Console heading.
+
+
+--- SECTION: Step 2: build the plugin ---
+
+[olist]
+[*]Extract the source you downloaded from GitHub.
+[*]If your game is not in the default Steam folder, open src\WaltzAndJamUltrawide.csproj in Notepad and change the GameDir line to your game folder.
+[*]Open a terminal in the src folder (in File Explorer, type cmd in the address bar and press Enter).
+[*]Run the command below.
+[/olist]
+
+[code]dotnet build -c Release[/code]
+
+{IMAGE: 03-build.png}
+
+This step needs step 1 done first, because the project uses files that BepInEx generated.
+
+
+--- SECTION: Step 3: install the plugin ---
+
+[olist]
+[*]In the game folder, go to BepInEx\plugins and create a folder named WaltzAndJamUltrawide.
+[*]Copy the file src\bin\Release\net6.0\WaltzAndJamUltrawide.dll into it.
+[*]Start the game from Steam in fullscreen.
+[/olist]
+
+{IMAGE: 04-plugin-folder.png}
+
+About a second after launch, the image switches to your native resolution and fills the screen.
+
+
+--- SECTION: Options ---
+
+After the first run, the options are in BepInEx\config\community.waltzandjam.ultrawide.cfg in the game folder.
+
+[list]
+[*][b]Enabled[/b]: turns the resolution override on or off
+[*][b]Width / Height[/b]: a specific resolution; 0 means your monitor's native resolution
+[*][b]ScaleWithHeight[/b]: turns the UI scaling fix on or off
+[/list]
+
+
+--- SECTION: Known limitations ---
+
+[list]
+[*]The in-game options menu still shows 2560x1440, because the game's resolution list is not changed. The actual render resolution is the forced one.
+[*]The mod only acts in fullscreen. Windowed mode is left alone.
+[*]Not every screen and cutscene was checked at 21:9. UI elements pinned to the screen edge may sit differently than at 16:9.
+[*]After a game update, the first launch is slow again while BepInEx regenerates its files. If the mod stops working after an update, build the plugin again.
+[/list]
+
+
+--- SECTION: Uninstall ---
+
+Delete these from the game folder:
+
+[list]
+[*]the BepInEx folder
+[*]the dotnet folder
+[*]winhttp.dll
+[*]doorstop_config.ini
+[*].doorstop_version
+[*]changelog.txt
+[/list]
